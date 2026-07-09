@@ -1,0 +1,16 @@
+name = "cloud-auth"
+compatibility_date = "2024-12-18"
+pages_build_output_dir = "dist"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "sso_db"
+database_name = "sso-db"
+database_id = "f7325606-1ea7-4efe-951c-70de06e897f6"
+
+[[kv_namespaces]]
+binding = "sso_kv"
+id = "2efc00dee8e5494680169230191e4a87"
+
+[vars]
+JWT_SECRET = "your-jwt-secret-change-in-production"
