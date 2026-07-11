@@ -1,5 +1,6 @@
 import { oauthClients } from '../../../../drizzle/schema'
 import { useDB } from '../../../utils/db'
+import { generateId, hashSecret } from '../../../utils/crypto'
 import { eq } from 'drizzle-orm'
 
 // 字段最大长度限制
@@ -136,10 +137,19 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  // 重置 Secret
+  let newPlainSecret: string | undefined
+  if (body.regenerateSecret) {
+    const plainSecret = generateId()
+    newPlainSecret = plainSecret
+    updateData.clientSecret = await hashSecret(plainSecret)
+  }
+
   await db.update(oauthClients).set(updateData).where(eq(oauthClients.id, id))
 
   return {
     success: true,
-    message: '应用更新成功'
+    message: '应用更新成功',
+    ...(newPlainSecret ? { clientSecret: newPlainSecret } : {})
   }
 })

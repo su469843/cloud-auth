@@ -7,8 +7,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   try {
     const { authenticated, user } = await $fetch('/api/auth/session', {
-      // SSR 时手动传递 cookie；客户端浏览器自动发送同源 cookie
-      headers: process.server ? { cookie: useRequestHeaders(['cookie']).cookie || '' } : {}
+      // SSR 时手动传递 cookie；客户端用 credentials 确保始终携带
+      headers: process.server ? { cookie: useRequestHeaders(['cookie']).cookie || '' } : {},
+      credentials: 'include'
     })
     if (!authenticated) {
       return navigateTo('/login')

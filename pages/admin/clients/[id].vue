@@ -50,11 +50,13 @@
                     <path v-if="showSecret" stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
                   </svg>
                 </button>
-                <button @click="copy(showSecret ? plainSecret : client.clientSecret)" class="text-text-400 hover:text-brand-500 flex-shrink-0">
+                <button @click="copy(showSecret ? plainSecret : client.clientSecret)" class="text-text-400 hover:text-brand-500 flex-shrink-0" :title="'复制'">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.5a2.25 2.25 0 00-2.25-2.25h-2.5a2.25 2.25 0 01-2.25-2.25v-1.5a2.25 2.25 0 00-2.25-2.25h-1.5"/></svg>
                 </button>
+                <button @click="resetSecret" class="btn-secondary text-xs px-3 py-1.5 flex-shrink-0">重置 Secret</button>
               </div>
-              <p v-if="!plainSecret" class="text-xs text-text-400 mt-1">Secret 已脱敏，仅创建时显示完整内容</p>
+              <p v-if="!plainSecret" class="text-xs text-text-400 mt-1">Secret 已脱敏，仅创建时显示完整内容。可点击「重置 Secret」生成新密钥</p>
+              <p v-else class="text-xs text-error-600 mt-1">请立即保存此 Secret，重置后旧 Secret 将立即失效</p>
             </div>
           </div>
         </div>
@@ -245,10 +247,33 @@ const loadClient = async () => {
       showSecret.value = true
     }
   } catch (e: any) {
+    if (e?.statusCode === 401 || e?.statusCode === 403) {
+      return navigateTo('/login')
+    }
     saveMsg.value = e.data?.message || '加载应用失败'
     saveOk.value = false
   } finally {
     loading.value = false
+  }
+}
+
+const resetSecret = async () => {
+  if (!confirm('确定要重置 APP Secret 吗？重置后旧 Secret 将立即失效。')) return
+  try {
+    const data = await $fetch(`/api/admin/clients/${clientId}`, {
+      method: 'PUT',
+      body: { regenerateSecret: true }
+    })
+    if (data.clientSecret) {
+      plainSecret.value = data.clientSecret
+      showSecret.value = true
+    }
+    saveMsg.value = 'Secret 已重置'
+    saveOk.value = true
+    setTimeout(() => { saveMsg.value = '' }, 3000)
+  } catch (e: any) {
+    saveMsg.value = e.data?.message || '重置失败'
+    saveOk.value = false
   }
 }
 
