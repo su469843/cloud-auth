@@ -19,7 +19,7 @@ const generateUUID = (): string => {
 const toBase64 = (bytes: Uint8Array): string => {
   let binary = ''
   for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i])
+    binary += String.fromCharCode(bytes[i]!)
   }
   return btoa(binary)
 }
@@ -90,12 +90,12 @@ export const verifyPassword = async (password: string, storedHash: string): Prom
   }
 
   // 显式指定 radix 并校验，避免损坏的哈希导致 NaN 抛错
-  const iterations = parseInt(parts[1], 10)
+  const iterations = parseInt(parts[1]!, 10)
   if (!Number.isFinite(iterations) || iterations <= 0) {
     return false
   }
-  const salt = fromBase64(parts[2])
-  const expectedHash = parts[3]
+  const salt = fromBase64(parts[2]!)
+  const expectedHash = parts[3]!
 
   const encoder = new TextEncoder()
 
@@ -105,9 +105,9 @@ export const verifyPassword = async (password: string, storedHash: string): Prom
   )
 
   const derivedBits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt: salt as Uint8Array<ArrayBuffer>, iterations, hash: 'SHA-256' },
     key, 256
-  )
+  ) as ArrayBuffer
 
   const computedHash = toBase64(new Uint8Array(derivedBits))
   // 恒定时间比较，防止时序攻击

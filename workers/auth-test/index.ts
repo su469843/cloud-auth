@@ -50,7 +50,7 @@ function constantTimeEqual(a: string, b: string): boolean {
 function toBase64(bytes: Uint8Array): string {
   let binary = ''
   for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i])
+    binary += String.fromCharCode(bytes[i]!)
   }
   return btoa(binary)
 }
@@ -71,12 +71,12 @@ async function verifyPassword(password: string, storedHash: string): Promise<boo
     return false
   }
 
-  const iterations = parseInt(parts[1], 10)
+  const iterations = parseInt(parts[1]!, 10)
   if (!Number.isFinite(iterations) || iterations <= 0) {
     return false
   }
-  const salt = fromBase64(parts[2])
-  const expectedHash = parts[3]
+  const salt = fromBase64(parts[2]!) as Uint8Array<ArrayBuffer>
+  const expectedHash = parts[3]!
 
   const encoder = new TextEncoder()
   const key = await crypto.subtle.importKey(
@@ -87,7 +87,7 @@ async function verifyPassword(password: string, storedHash: string): Promise<boo
   const derivedBits = await crypto.subtle.deriveBits(
     { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
     key, 256
-  )
+  ) as ArrayBuffer
 
   const computedHash = toBase64(new Uint8Array(derivedBits))
   return constantTimeEqual(computedHash, expectedHash)
@@ -96,7 +96,7 @@ async function verifyPassword(password: string, storedHash: string): Promise<boo
 function encodeBase64Url(bytes: Uint8Array): string {
   let binary = ''
   for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i])
+    binary += String.fromCharCode(bytes[i]!)
   }
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 }
@@ -145,11 +145,13 @@ async function verifyJWT(token: string, secret: string): Promise<any | null> {
       'raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']
     )
 
-    const signature = decodeBase64Url(signatureB64)
+    const sigRaw = decodeBase64Url(signatureB64!)
+    const sigBuf = sigRaw.buffer.slice(sigRaw.byteOffset, sigRaw.byteOffset + sigRaw.byteLength) as ArrayBuffer
+    const signature = new Uint8Array(sigBuf) as Uint8Array<ArrayBuffer>
     const valid = await crypto.subtle.verify('HMAC', cryptoKey, signature, signingInput)
     if (!valid) return null
 
-    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(payloadB64)))
+    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(payloadB64!)))
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return null
 
     return payload
@@ -256,8 +258,8 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
 
 async function handleStats(request: Request, env: Env): Promise<Response> {
   try {
-    const { results: userCount } = await env.sso_db.prepare('SELECT COUNT(*) as count FROM users').all()
-    const { results: clientCount } = await env.sso_db.prepare('SELECT COUNT(*) as count FROM oauth_clients').all()
+    const { results: userCount } = await env.sso_db.prepare('SELECT COUNT(*) as count FROM users').all<{count: number}>()
+    const { results: clientCount } = await env.sso_db.prepare('SELECT COUNT(*) as count FROM oauth_clients').all<{count: number}>()
 
     return json({
       totalUsers: userCount[0].count,

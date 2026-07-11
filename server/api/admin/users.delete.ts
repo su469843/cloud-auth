@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // 禁止删除最后一个管理员
-  if (existingUser[0].role === 'admin') {
+  if (existingUser[0]!.role === 'admin') {
     const adminCount = await db.select({ id: users.id }).from(users).where(eq(users.role, 'admin'))
     if (adminCount.length <= 1) {
       throw createError({

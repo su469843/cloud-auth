@@ -133,7 +133,7 @@ export const decryptObject = async <T = unknown>(event: H3Event, encrypted: stri
 const toBase64 = (bytes: Uint8Array): string => {
   let binary = ''
   for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i])
+    binary += String.fromCharCode(bytes[i]!)
   }
   return btoa(binary)
 }

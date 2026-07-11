@@ -12,7 +12,7 @@ const getClientIp = (event: any): string => {
   const cfIp = getHeader(event, 'cf-connecting-ip')
   if (cfIp) return cfIp as string
   const xff = getHeader(event, 'x-forwarded-for')
-  if (xff) return (xff as string).split(',')[0].trim()
+  if (xff) return (xff as string).split(',')[0]!.trim()
   return 'unknown'
 }
 

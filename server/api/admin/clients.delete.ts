@@ -26,10 +26,10 @@ export default defineEventHandler(async (event) => {
   }
 
   // 清理关联的授权码与 token，避免已删除应用的 token 仍可使用
-  await db.delete(oauthCodes).where(eq(oauthCodes.clientId, existingClient[0].clientId))
+  await db.delete(oauthCodes).where(eq(oauthCodes.clientId, existingClient[0]!.clientId))
   await db.update(oauthTokens)
     .set({ revoked: 1, updatedAt: Date.now() })
-    .where(eq(oauthTokens.clientId, existingClient[0].clientId))
+    .where(eq(oauthTokens.clientId, existingClient[0]!.clientId))
 
   // 删除应用
   await db.delete(oauthClients).where(eq(oauthClients.id, id as string))

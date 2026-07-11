@@ -56,7 +56,7 @@
                 <td class="table-cell">
                   <span class="badge" :class="wh.enabled === 1 ? 'badge-success' : 'badge-danger'">{{ wh.enabled === 1 ? '启用' : '禁用' }}</span>
                 </td>
-                <td class="table-cell text-text-500">{{ formatDate(wh.createdAt) }}</td>
+                <td class="table-cell text-text-500">{{ formatDate(wh.createdAt ?? 0) }}</td>
                 <td class="table-cell text-right">
                   <button @click="editWebhook(wh)" class="text-brand-500 hover:text-brand-700 text-sm font-medium mr-3">编辑</button>
                   <button @click="deleteWebhook(wh.id)" class="text-error-500 hover:text-error-700 text-sm font-medium">删除</button>
@@ -94,7 +94,7 @@
                 </td>
                 <td class="table-cell font-mono text-xs text-text-500">{{ evt.userId || '-' }}</td>
                 <td class="table-cell text-xs text-text-500 max-w-[300px] truncate">{{ evt.payload ? JSON.stringify(evt.payload) : '-' }}</td>
-                <td class="table-cell text-text-500">{{ formatDate(evt.createdAt) }}</td>
+                <td class="table-cell text-text-500">{{ formatDate(evt.createdAt ?? 0) }}</td>
               </tr>
               <tr v-if="eventList.length === 0">
                 <td colspan="4" class="px-6 py-16 text-center text-text-400">暂无事件记录</td>

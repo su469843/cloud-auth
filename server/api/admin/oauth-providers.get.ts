@@ -12,7 +12,8 @@ export default defineEventHandler(async (event) => {
   const dbMap = new Map(dbConfigs.map(c => [c.providerKey, c]))
 
   // 合并模板和数据库配置
-  return PROVIDER_TEMPLATES.map(template => {
+  const results = []
+  for (const template of PROVIDER_TEMPLATES) {
     const dbConfig = dbMap.get(template.key)
 
     // 返回时隐藏 secret（仅返回是否已配置）
@@ -21,7 +22,7 @@ export default defineEventHandler(async (event) => {
 
     if (dbConfig?.webConfig) {
       try {
-        const decrypted = decryptObject<PlatformConfig>(event, dbConfig.webConfig)
+        const decrypted = await decryptObject<PlatformConfig>(event, dbConfig.webConfig)
         webConfig = {
           clientId: decrypted.clientId || '',
           clientSecret: decrypted.clientSecret ? `${decrypted.clientSecret.slice(0, 4)}***` : '',
@@ -41,7 +42,7 @@ export default defineEventHandler(async (event) => {
 
     if (dbConfig?.mobileConfig) {
       try {
-        const decrypted = decryptObject<PlatformConfig>(event, dbConfig.mobileConfig)
+        const decrypted = await decryptObject<PlatformConfig>(event, dbConfig.mobileConfig)
         mobileConfig = {
           clientId: decrypted.clientId || '',
           clientSecret: decrypted.clientSecret ? `${decrypted.clientSecret.slice(0, 4)}***` : '',
@@ -59,7 +60,7 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    return {
+    results.push({
       providerKey: template.key,
       providerName: template.name,
       icon: template.icon,
@@ -82,6 +83,7 @@ export default defineEventHandler(async (event) => {
       enabled: dbConfig?.enabled === 1,
       webConfig,
       mobileConfig
-    }
-  })
+    })
+  }
+  return results
 })

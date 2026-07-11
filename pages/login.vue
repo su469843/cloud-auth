@@ -174,7 +174,7 @@ const route = useRoute()
 const config = useRuntimeConfig()
 
 // 注入品牌配置
-const brand = inject('brandConfig', null)
+const brand = inject<{ value: { appName?: string; logoUrl?: string | null; primaryColor?: string; customCss?: string } } | null>('brandConfig', null)
 const brandAppName = computed(() => brand?.value?.appName || '统一认证中心')
 const brandLogoUrl = computed(() => brand?.value?.logoUrl || null)
 const brandPrimaryColor = computed(() => brand?.value?.primaryColor || '#667eea')

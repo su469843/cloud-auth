@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const foundClient = client[0]
+  const foundClient = client[0]!
 
   // 授权码模式
   if (grant_type === 'authorization_code') {
@@ -78,7 +78,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const foundCode = consumed[0]
+    const foundCode = consumed[0]!
 
     // 检查授权码是否过期
     if (foundCode.expiresAt < Date.now()) {
@@ -120,7 +120,7 @@ export default defineEventHandler(async (event) => {
       // base64url 编码：btoa → 替换 +/= 为 -
       let binary = ''
       for (let i = 0; i < hashArray.length; i++) {
-        binary += String.fromCharCode(hashArray[i])
+        binary += String.fromCharCode(hashArray[i]!)
       }
       const computedChallenge = btoa(binary)
         .replace(/\+/g, '-')
@@ -146,7 +146,7 @@ export default defineEventHandler(async (event) => {
     // 获取用户信息
     const user = await db.select().from(users).where(eq(users.id, foundCode.userId)).limit(1)
 
-    if (user.length === 0 || user[0].status === 0) {
+    if (user.length === 0 || user[0]!.status === 0) {
       throw createError({
         statusCode: 403,
         message: '用户不存在或已被禁用'
@@ -207,12 +207,12 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const foundToken = tokenResult[0]
+    const foundToken = tokenResult[0]!
 
     // 检查用户状态
     const user = await db.select().from(users).where(eq(users.id, foundToken.userId)).limit(1)
 
-    if (user.length === 0 || user[0].status === 0) {
+    if (user.length === 0 || user[0]!.status === 0) {
       throw createError({
         statusCode: 403,
         message: '用户不存在或已被禁用'
@@ -292,7 +292,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const foundUser = user[0]
+    const foundUser = user[0]!
 
     if (foundUser.status === 0) {
       logLogin(event, { userId: foundUser.id, loginType: 'password', success: false })

@@ -1,5 +1,15 @@
 import type { H3Event } from 'h3'
-import type { CookieSerializeOptions } from 'cookie-es'
+
+// 本地定义 Cookie 序列化选项类型，避免依赖 cookie-es 安装
+interface CookieSerializeOptions {
+  httpOnly?: boolean
+  secure?: boolean
+  sameSite?: boolean | 'lax' | 'strict' | 'none'
+  path?: string
+  maxAge?: number
+  expires?: Date
+  domain?: string
+}
 
 /**
  * 判断当前请求是否应使用 Secure cookie。

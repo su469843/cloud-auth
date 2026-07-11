@@ -14,7 +14,7 @@ const getClientIp = (event: any): string => {
   const cfIp = getHeader(event, 'cf-connecting-ip')
   if (cfIp) return cfIp as string
   const xff = getHeader(event, 'x-forwarded-for')
-  if (xff) return (xff as string).split(',')[0].trim()
+  if (xff) return (xff as string).split(',')[0]!.trim()
   const xRealIp = getHeader(event, 'x-real-ip')
   if (xRealIp) return xRealIp as string
   return 'unknown'
@@ -23,7 +23,7 @@ const getClientIp = (event: any): string => {
 // 通用的 KV 限流实现：失败开放（fail-open），避免 KV 故障导致正常请求被拒绝
 // 返回 true 表示已超出限流应拒绝；false 表示放行
 export const checkRateLimit = async (
-  kv: KVNamespace | undefined,
+  kv: any,
   key: string,
   max: number = RATE_LIMIT_MAX,
   windowMs: number = RATE_LIMIT_WINDOW

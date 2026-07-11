@@ -15,7 +15,7 @@ const decodeJwtPayload = (token: string): JwtPayload | null => {
   try {
     const parts = token.split('.')
     if (parts.length !== 3) return null
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')))
+    const payload = JSON.parse(atob(parts[1]!.replace(/-/g, '+').replace(/_/g, '/')))
     return payload as JwtPayload
   } catch {
     return null
@@ -35,7 +35,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     const match = cookieStr.match(/(?:^|;\s*)access_token=([^;]+)/)
     if (!match) return navigateTo('/login')
 
-    const payload = decodeJwtPayload(match[1])
+    const payload = decodeJwtPayload(match[1]!)
     if (!payload || (payload.exp && payload.exp < Math.floor(Date.now() / 1000))) {
       return navigateTo('/login')
     }

@@ -6,7 +6,7 @@ import { generateId } from './crypto'
 interface LogData {
   userId?: string
   clientId?: string
-  loginType: 'password' | 'refresh' | 'oauth'
+  loginType: 'password' | 'refresh' | 'oauth' | 'phone'
   success: boolean
 }
 
@@ -15,7 +15,7 @@ const getClientIp = (event: H3Event): string => {
   const cfIp = getHeader(event, 'cf-connecting-ip')
   if (cfIp) return cfIp as string
   const xff = getHeader(event, 'x-forwarded-for')
-  if (xff) return (xff as string).split(',')[0].trim()
+  if (xff) return (xff as string).split(',')[0]?.trim() || 'unknown'
   const xRealIp = getHeader(event, 'x-real-ip')
   if (xRealIp) return xRealIp as string
   return 'unknown'

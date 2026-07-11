@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const foundToken = tokenResult[0]
+  const foundToken = tokenResult[0]!
 
   // 检查 token 是否过期
   if (foundToken.expiresAt < Date.now()) {
@@ -50,7 +50,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const foundUser = user[0]
+  const foundUser = user[0]!
 
   // 根据 scope 返回不同的用户信息
   const scope = foundToken.scope || 'basic'

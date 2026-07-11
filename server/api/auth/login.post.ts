@@ -55,7 +55,7 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 401, message: '该手机号未注册' })
       }
 
-      const foundUser = user[0]
+      const foundUser = user[0]!
 
       if (foundUser.status === 0) {
         logLogin(event, { userId: foundUser.id, loginType: 'phone', success: false })
@@ -156,7 +156,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const foundUser = user[0]
+    const foundUser = user[0]!
 
     // 检查用户状态
     if (foundUser.status === 0) {

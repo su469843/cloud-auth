@@ -1,4 +1,4 @@
-import { users } from '../../../../drizzle/schema'
+import { users } from '../../../../../drizzle/schema'
 import { useDB } from '../../../../utils/db'
 import { generateAccessToken, generateRefreshToken } from '../../../../utils/jwt'
 import { generateId } from '../../../../utils/crypto'
@@ -128,10 +128,10 @@ export default defineEventHandler(async (event) => {
           provider,
           providerId: userInfo.providerId,
           providerData: JSON.stringify(userInfo.rawData),
-          avatarUrl: userInfo.avatarUrl || emailUser[0].avatarUrl
-        }).where(eq(users.id, emailUser[0].id))
+          avatarUrl: userInfo.avatarUrl || emailUser[0]!.avatarUrl
+        }).where(eq(users.id, emailUser[0]!.id))
         // 更新后重新查询，确保使用最新数据
-        const refreshed = await db.select().from(users).where(eq(users.id, emailUser[0].id)).limit(1)
+        const refreshed = await db.select().from(users).where(eq(users.id, emailUser[0]!.id)).limit(1)
         user = refreshed
       }
     }

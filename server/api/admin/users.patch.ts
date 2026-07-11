@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
   if (username) {
     // 检查新用户名是否已被其他用户使用
     const duplicateUser = await db.select().from(users).where(eq(users.username, username)).limit(1)
-    if (duplicateUser.length > 0 && duplicateUser[0].id !== id) {
+    if (duplicateUser.length > 0 && duplicateUser[0]!.id !== id) {
       throw createError({
         statusCode: 409,
         message: '用户名已存在'

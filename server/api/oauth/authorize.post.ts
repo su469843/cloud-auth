@@ -62,12 +62,12 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  if (client[0].redirectUri !== redirect_uri) {
+  if (client[0]!.redirectUri !== redirect_uri) {
     // 检查多回调地址
     let redirectUrisValid = false
-    if (client[0].redirectUris) {
+    if (client[0]!.redirectUris) {
       try {
-        const uris = JSON.parse(client[0].redirectUris)
+        const uris = JSON.parse(client[0]!.redirectUris)
         if (Array.isArray(uris)) {
           redirectUrisValid = uris.includes(redirect_uri)
         }
@@ -94,7 +94,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // 校验并解析 scope：请求 scope 必须是 client 登记 scope 的子集
-  const effectiveScope = resolveScope(scope, client[0].scope, 'basic')
+  const effectiveScope = resolveScope(scope, client[0]!.scope, 'basic')
 
   const code = generateCode()
   const expiresAt = Date.now() + 5 * 60 * 1000

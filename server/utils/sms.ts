@@ -22,7 +22,7 @@ const getSmsCredential = async (event: H3Event): Promise<any | null> => {
   if (rows.length === 0) return null
 
   try {
-    return await decryptObject(event, rows[0].encryptedCredential)
+    return await decryptObject(event, rows[0]!.encryptedCredential)
   } catch (err: any) {
     console.error('Failed to decrypt SMS credential:', err?.message)
     return null
@@ -53,10 +53,10 @@ const signAliyunRequest = async (
   method: string = 'GET'
 ): Promise<string> => {
   // 1. 按参数名字典序排序
-  const sortedKeys = Object.keys(params).sort()
+  const sortedKeys = Object.keys(params).sort() as string[]
   // 2. 构造规范化查询字符串
   const canonicalized = sortedKeys
-    .map(key => `${rfc3986Encode(key)}=${rfc3986Encode(params[key])}`)
+    .map(key => `${rfc3986Encode(key)}=${rfc3986Encode(params[key]!)}`)
     .join('&')
   // 3. 构造待签名字符串
   const stringToSign = `${method}&${rfc3986Encode('/')}&${rfc3986Encode(canonicalized)}`
@@ -66,10 +66,10 @@ const signAliyunRequest = async (
   const key = await crypto.subtle.importKey('raw', keyData, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign'])
   const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(stringToSign))
   // 5. Base64 编码
-  const sigBytes = new Uint8Array(signature)
+  const sigBytes = new Uint8Array(signature as ArrayBuffer)
   let binary = ''
   for (let i = 0; i < sigBytes.length; i++) {
-    binary += String.fromCharCode(sigBytes[i])
+    binary += String.fromCharCode(sigBytes[i]!)
   }
   return btoa(binary)
 }

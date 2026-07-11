@@ -64,27 +64,28 @@ async function verifyJwt(token: string, secret: string): Promise<JwtPayload | nu
     const [headerBase64, payloadBase64, signatureBase64] = parts
 
     // 显式校验 header 的 alg/typ，防御 alg confusion 等攻击
-    const headerJson = JSON.parse(new TextDecoder().decode(decodeBase64Url(headerBase64)))
+    const headerJson = JSON.parse(new TextDecoder().decode(decodeBase64Url(headerBase64!)))
     if (headerJson?.alg !== 'HS256' || headerJson?.typ !== 'JWT') return null
 
     const encoder = new TextEncoder()
-    const signingInput = encoder.encode(`${headerBase64}.${payloadBase64}`)
+    const signingInput = encoder.encode(`${headerBase64!}.${payloadBase64!}`)
     const keyBytes = encoder.encode(secret)
 
     const cryptoKey = await crypto.subtle.importKey(
       'raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']
     )
-
-    const signature = decodeBase64Url(signatureBase64)
-
-    const isValid = await crypto.subtle.verify(
+    
+    const sigRaw = decodeBase64Url(signatureBase64!)
+    const signature = new Uint8Array(sigRaw.buffer.slice(sigRaw.byteOffset, sigRaw.byteOffset + sigRaw.byteLength)) as Uint8Array<ArrayBuffer>
+    
+    const isValid: boolean = await crypto.subtle.verify(
       'HMAC', cryptoKey, signature, signingInput
     )
 
     if (!isValid) return null
 
     // 统一用 TextDecoder 解码 UTF-8，替代已废弃的 escape()
-    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(payloadBase64)))
+    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(payloadBase64!)))
 
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
       return null
@@ -99,7 +100,7 @@ async function verifyJwt(token: string, secret: string): Promise<JwtPayload | nu
 function encodeBase64Url(bytes: Uint8Array): string {
   let binary = ''
   for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i])
+    binary += String.fromCharCode(bytes[i]!)
   }
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 }

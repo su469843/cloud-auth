@@ -58,7 +58,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const foundClient = client[0]
+  const foundClient = client[0]!
 
   // 校验 redirect_uri：支持单回调地址和多回调地址
   const redirectUriStr = redirect_uri as string
@@ -83,7 +83,7 @@ export default defineEventHandler(async (event) => {
 
   const user = await db.select().from(users).where(eq(users.id, payload.userId)).limit(1)
 
-  if (user.length === 0 || user[0].status === 0) {
+  if (user.length === 0 || user[0]!.status === 0) {
     throw createError({
       statusCode: 403,
       message: '用户不存在或已被禁用'
@@ -111,9 +111,9 @@ export default defineEventHandler(async (event) => {
       homepage: foundClient.homepage
     },
     user: {
-      username: user[0].username,
-      nickname: user[0].nickname,
-      email: user[0].email
+      username: user[0]!.username,
+      nickname: user[0]!.nickname,
+      email: user[0]!.email
     },
     scope: scope || foundClient.scope || 'basic',
     state: state || '',

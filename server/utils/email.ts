@@ -53,11 +53,11 @@ export const getEmailConfig = async (event: H3Event): Promise<EmailConfig> => {
 
     if (rows.length > 0) {
       // 解密凭据，明文仅存在于当前作用域，函数返回后随 GC 回收
-      const decrypted = await decryptObject(event, rows[0].encryptedCredential)
-      if (decrypted.apiKey) {
+      const decrypted = (await decryptObject(event, rows[0]!.encryptedCredential)) as Record<string, string>
+      if (decrypted.apiKey as string) {
         return {
-          apiKey: decrypted.apiKey,
-          fromEmail: decrypted.fromEmail || config.resendFromEmail || ''
+          apiKey: decrypted.apiKey as string,
+          fromEmail: (decrypted.fromEmail as string) || config.resendFromEmail || ''
         }
       }
     }
@@ -131,8 +131,8 @@ export const sendEmail = async (event: H3Event, options: SendEmailOptions): Prom
     try {
       const rows = await db.select().from(emailTemplates).where(eq(emailTemplates.name, templateName)).limit(1)
       if (rows.length > 0) {
-        const tpl = rows[0]
-        if (!subject) subject = tpl.subject
+        const tpl = rows[0]!
+        if (!subject) subject = tpl.subject!
         if (!html) html = renderTemplate(tpl.htmlContent, variables || {})
       }
     } catch (error) {

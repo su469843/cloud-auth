@@ -58,14 +58,14 @@ export default defineEventHandler(async (event) => {
     expiresAt: now + SESSION_CACHE_TTL
   }
 
-  if (user.length > 0 && user[0].status !== 0) {
+  if (user.length > 0 && user[0]!.status !== 0) {
     entry.valid = true
     entry.user = {
-      id: user[0].id,
-      username: user[0].username,
-      email: user[0].email,
-      nickname: user[0].nickname,
-      role: user[0].role
+      id: user[0]!.id,
+      username: user[0]!.username,
+      email: user[0]!.email,
+      nickname: user[0]!.nickname,
+      role: user[0]!.role
     }
   }
 

@@ -67,7 +67,7 @@
           <p class="text-xs text-text-500 mb-3">将以下信息提供给应用方，用于接入 OAuth 登录</p>
           <div class="space-y-2">
             <div v-for="(url, key) in client.endpoints" :key="key" class="flex items-center gap-2">
-              <span class="text-xs text-text-500 w-32 flex-shrink-0">{{ endpointLabel(key) }}</span>
+              <span class="text-xs text-text-500 w-32 flex-shrink-0">{{ endpointLabel(key as string) }}</span>
               <code class="flex-1 font-mono text-xs bg-bg-200 px-2 py-1.5 rounded break-all">{{ url }}</code>
               <button @click="copy(url)" class="text-text-400 hover:text-brand-500 flex-shrink-0">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.5a2.25 2.25 0 00-2.25-2.25h-2.5a2.25 2.25 0 01-2.25-2.25v-1.5a2.25 2.25 0 00-2.25-2.25h-1.5"/></svg>
@@ -232,14 +232,14 @@ const loadClient = async () => {
     if (uris.length === 0 && data.redirectUri) uris = [data.redirectUri]
     editForm.redirectUrisText = uris.join('\n')
 
-    editForm.enablePassword = data.enablePassword === 1 || data.enablePassword === true
-    editForm.enableEmail = data.enableEmail === 1 || data.enableEmail === true
-    editForm.enablePhone = data.enablePhone === 1 || data.enablePhone === true
-    editForm.enableGithub = data.enableGithub === 1 || data.enableGithub === true
-    editForm.enableGoogle = data.enableGoogle === 1 || data.enableGoogle === true
-    editForm.enableApple = data.enableApple === 1 || data.enableApple === true
-    editForm.enableCloudflare = data.enableCloudflare === 1 || data.enableCloudflare === true
-    editForm.enableVercel = data.enableVercel === 1 || data.enableVercel === true
+    editForm.enablePassword = (data.enablePassword ?? 0) === 1
+    editForm.enableEmail = (data.enableEmail ?? 0) === 1
+    editForm.enablePhone = (data.enablePhone ?? 0) === 1
+    editForm.enableGithub = (data.enableGithub ?? 0) === 1
+    editForm.enableGoogle = (data.enableGoogle ?? 0) === 1
+    editForm.enableApple = (data.enableApple ?? 0) === 1
+    editForm.enableCloudflare = (data.enableCloudflare ?? 0) === 1
+    editForm.enableVercel = (data.enableVercel ?? 0) === 1
 
     const secretParam = route.query.secret as string
     if (secretParam) {

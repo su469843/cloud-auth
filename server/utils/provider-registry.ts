@@ -132,8 +132,6 @@ export const PROVIDER_TEMPLATES: ProviderTemplate[] = [
     defaultGrantType: 'authorization_code',
     defaultTokenAuthMethod: 'client_secret_post',
     docsUrl: 'https://developer.apple.com/sign-in-with-apple/',
-    // Apple 需要 response_mode= form_post
-    extraAuthParams: undefined,
     userInfoMapping: { id: 'sub', username: 'email', email: 'email', name: 'name' }
   },
   {

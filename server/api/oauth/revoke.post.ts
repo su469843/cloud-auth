@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
       message: '无效的 client_id'
     })
   }
-  if (!client_secret || !(await verifyPassword(client_secret, client[0].clientSecret))) {
+  if (!client_secret || !(await verifyPassword(client_secret, client[0]!.clientSecret))) {
     throw createError({
       statusCode: 401,
       message: 'client_secret 不正确'

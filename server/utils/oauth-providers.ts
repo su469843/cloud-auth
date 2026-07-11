@@ -63,13 +63,13 @@ async function getResolvedConfig(event: H3Event, provider: string) {
     .where(eq(oauthProviderConfigs.providerKey, provider))
     .limit(1)
 
-  if (rows.length === 0 || !rows[0].webConfig) {
+  if (rows.length === 0 || !rows[0]?.webConfig) {
     throw new Error(`${provider} 未配置 Web 端 OAuth`)
   }
 
-  const platformConfig = await decryptObject<PlatformConfig>(event, rows[0].webConfig)
+  const platformConfig = await decryptObject<PlatformConfig>(event, rows[0]!.webConfig)
 
-  return { template, platformConfig, dbConfig: rows[0] }
+  return { template, platformConfig, dbConfig: rows[0]! }
 }
 
 // ============================================================

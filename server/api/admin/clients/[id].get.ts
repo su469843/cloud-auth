@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, message: '应用不存在' })
   }
 
-  const client = rows[0]
+  const client = rows[0]!
 
   // 计算端点信息
   const host = getRequestHost(event, { xForwardedHost: true })

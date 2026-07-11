@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
     // 如果 clientSecret 是掩码值（***结尾），说明用户没修改，保留原值
     let secretValue = config.clientSecret || ''
     if (secretValue.endsWith('***') && existing.length > 0) {
-      const oldEncrypted = platform === 'web' ? existing[0].webConfig : existing[0].mobileConfig
+      const oldEncrypted = platform === 'web' ? existing[0]!.webConfig : existing[0]!.mobileConfig
       if (oldEncrypted) {
         try {
           const old = await decryptObject<PlatformConfig>(event, oldEncrypted)
