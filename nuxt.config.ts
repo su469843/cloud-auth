@@ -80,7 +80,7 @@ export default defineNuxtConfig({
         'Permissions-Policy': 'geolocation=(), camera=(), microphone=()'
       }
     },
-    '/admin/**': { ssr: true },
+    '/admin/**': { ssr: false },
     '/oauth/**': { ssr: true },
     '/login': { ssr: true },
     '/register': { ssr: true }
