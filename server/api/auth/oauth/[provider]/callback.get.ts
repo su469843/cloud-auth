@@ -156,7 +156,7 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  const foundUser = user[0]
+  const foundUser = user[0]!
 
   // 检查用户状态
   if (foundUser.status === 0) {

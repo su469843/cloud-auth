@@ -33,7 +33,10 @@ export default defineEventHandler(async (event) => {
   }
 
   // 调用方鉴权：必须提供预共享 api_key，防止端点被滥用为开放 token 代理
-  const expectedApiKey = (process.env.OAUTH_EXCHANGE_API_KEY || '') as string
+  // Cloudflare Workers 上 process.env 不包含自定义环境变量，须从 cloudflare.env 或 runtimeConfig 读取
+  const expectedApiKey = (event.context.cloudflare?.env?.OAUTH_EXCHANGE_API_KEY
+    || useRuntimeConfig(event).oauthExchangeApiKey
+    || '') as string
   const body = await readBody(event)
   const { code, api_key } = body
 
@@ -137,7 +140,7 @@ export default defineEventHandler(async (event) => {
     user = await db.select().from(users).where(eq(users.id, userId)).limit(1)
   }
 
-  const foundUser = user[0]
+  const foundUser = user[0]!
 
   if (foundUser.status === 0) {
     logLogin(event, { userId: foundUser.id, loginType: 'oauth', success: false })

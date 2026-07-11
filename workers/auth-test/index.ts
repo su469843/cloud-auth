@@ -262,8 +262,8 @@ async function handleStats(request: Request, env: Env): Promise<Response> {
     const { results: clientCount } = await env.sso_db.prepare('SELECT COUNT(*) as count FROM oauth_clients').all<{count: number}>()
 
     return json({
-      totalUsers: userCount[0].count,
-      totalClients: clientCount[0].count
+      totalUsers: userCount[0]!.count,
+      totalClients: clientCount[0]!.count
     }, 200, request, env)
   } catch {
     console.error('Stats error in auth-test Worker')

@@ -35,6 +35,8 @@ export default defineNuxtConfig({
     vercelClientSecret: process.env.NUXT_VERCEL_CLIENT_SECRET || '',
     // hCaptcha 人机验证
     hcaptchaSecretKey: process.env.HCAPTCHA_SECRET_KEY || '',
+    // OAuth token 交换 API 预共享密钥（供外部后端调用 /api/auth/oauth/:provider/token）
+    oauthExchangeApiKey: process.env.OAUTH_EXCHANGE_API_KEY || '',
     // 凭据加密密钥（用于加密存储邮件/短信 API 密钥）
     // 必须通过 wrangler pages secret put ENCRYPTION_KEY 设置，至少 16 字符
     encryptionKey: process.env.ENCRYPTION_KEY || '',
