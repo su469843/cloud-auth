@@ -1,12 +1,13 @@
 import { oauthClients, oauthCodes, users } from '../../../drizzle/schema'
 import { useDB } from '../../utils/db'
-import { generateCode } from '../../utils/crypto'
+import { generateCode, generateToken } from '../../utils/crypto'
 import { verifyToken } from '../../utils/jwt'
+import { isSafeRedirect } from '../../utils/oauth-helpers'
 import { eq, and } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const { client_id, redirect_uri, state, scope } = query
+  const { client_id, redirect_uri, state, scope, code_challenge, code_challenge_method } = query
 
   if (!client_id || !redirect_uri) {
     throw createError({
@@ -17,15 +18,31 @@ export default defineEventHandler(async (event) => {
 
   const accessToken = getCookie(event, 'access_token')
   if (!accessToken) {
-    const loginUrl = `/login?redirect=/oauth/authorize&client_id=${client_id}&redirect_uri=${encodeURIComponent(redirect_uri as string)}&state=${state || ''}&scope=${scope || 'basic'}`
-    return sendRedirect(event, loginUrl)
+    const params = new URLSearchParams({
+      redirect: '/oauth/authorize',
+      client_id: String(client_id),
+      redirect_uri: String(redirect_uri),
+      state: String(state || ''),
+      scope: String(scope || 'basic')
+    })
+    if (code_challenge) params.set('code_challenge', String(code_challenge))
+    if (code_challenge_method) params.set('code_challenge_method', String(code_challenge_method))
+    return sendRedirect(event, `/login?${params.toString()}`)
   }
 
   const payload = await verifyToken(event, accessToken)
   if (!payload) {
-    deleteCookie(event, 'access_token', { path: '/', secure: true, sameSite: 'lax' })
-    const loginUrl = `/login?redirect=/oauth/authorize&client_id=${client_id}&redirect_uri=${encodeURIComponent(redirect_uri as string)}&state=${state || ''}&scope=${scope || 'basic'}`
-    return sendRedirect(event, loginUrl)
+    deleteCookie(event, 'access_token', cookieOptions(event))
+    const params = new URLSearchParams({
+      redirect: '/oauth/authorize',
+      client_id: String(client_id),
+      redirect_uri: String(redirect_uri),
+      state: String(state || ''),
+      scope: String(scope || 'basic')
+    })
+    if (code_challenge) params.set('code_challenge', String(code_challenge))
+    if (code_challenge_method) params.set('code_challenge_method', String(code_challenge_method))
+    return sendRedirect(event, `/login?${params.toString()}`)
   }
 
   const db = useDB(event)
@@ -43,7 +60,21 @@ export default defineEventHandler(async (event) => {
 
   const foundClient = client[0]
 
-  if (foundClient.redirectUri !== redirect_uri) {
+  // 校验 redirect_uri：支持单回调地址和多回调地址
+  const redirectUriStr = redirect_uri as string
+  let redirectUrisValid = false
+  if (foundClient.redirectUri === redirectUriStr) {
+    redirectUrisValid = true
+  } else if (foundClient.redirectUris) {
+    try {
+      const uris = JSON.parse(foundClient.redirectUris)
+      if (Array.isArray(uris)) {
+        redirectUrisValid = uris.includes(redirectUriStr)
+      }
+    } catch { /* JSON 解析失败，仅使用 redirectUri 进行校验 */ }
+  }
+
+  if (!redirectUrisValid) {
     throw createError({
       statusCode: 400,
       message: 'redirect_uri 不匹配'
@@ -57,6 +88,20 @@ export default defineEventHandler(async (event) => {
       statusCode: 403,
       message: '用户不存在或已被禁用'
     })
+  }
+
+  // 生成一次性 CSRF token 存入 KV，供 authorize.post 校验，防同意 CSRF
+  const csrfToken = generateToken()
+  const { sso_kv } = event.context.cloudflare?.env || {}
+  if (sso_kv) {
+    await sso_kv.put(`oauth:csrf:${csrfToken}`, String(payload.userId), { expirationTtl: 600 })
+    // 存储 PKCE 参数到 KV，供 authorize.post 消费
+    if (code_challenge) {
+      await sso_kv.put(`oauth:pkce:${csrfToken}`, JSON.stringify({
+        codeChallenge: String(code_challenge),
+        codeChallengeMethod: String(code_challenge_method || 'S256')
+      }), { expirationTtl: 600 })
+    }
   }
 
   return {
@@ -73,6 +118,7 @@ export default defineEventHandler(async (event) => {
     scope: scope || foundClient.scope || 'basic',
     state: state || '',
     redirect_uri: redirect_uri as string,
-    client_id: client_id as string
+    client_id: client_id as string,
+    csrfToken
   }
 })

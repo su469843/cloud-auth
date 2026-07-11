@@ -5,9 +5,6 @@ main = "index.ts"
 [build]
 command = "npx tsc"
 
-[dependencies]
-bcryptjs = "^2.4.3"
-
 [[d1_databases]]
 binding = "sso_db"
 database_name = "sso-db"
@@ -17,5 +14,4 @@ database_id = "f7325606-1ea7-4efe-951c-70de06e897f6"
 binding = "sso_kv"
 id = "2efc00dee8e5494680169230191e4a87"
 
-[vars]
-JWT_SECRET = "your-jwt-secret-change-in-production"
+# JWT_SECRET 必须通过 `wrangler secret put JWT_SECRET` 设置，不能放在 [vars] 中明文暴露

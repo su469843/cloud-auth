@@ -7,22 +7,34 @@ interface JwtPayload {
   exp?: number
 }
 
+// 从 Cloudflare 运行时环境读取 JWT_SECRET（Pages secret 注入到 event.context.cloudflare.env）
+// 本地开发时回退到 useRuntimeConfig()（基于 .env）
+const getJwtSecret = (event: H3Event): string => {
+  return event.context.cloudflare?.env?.JWT_SECRET
+    || useRuntimeConfig(event).jwtSecret
+    || ''
+}
+
 export const generateAccessToken = async (event: H3Event, payload: JwtPayload): Promise<string> => {
-  const config = useRuntimeConfig(event)
-  return signJwt({ ...payload, exp: Math.floor(Date.now() / 1000) + 7200 }, config.jwtSecret)
+  return signJwt({ ...payload, exp: Math.floor(Date.now() / 1000) + 7200 }, getJwtSecret(event))
 }
 
 export const generateRefreshToken = async (event: H3Event, payload: JwtPayload): Promise<string> => {
-  const config = useRuntimeConfig(event)
-  return signJwt({ ...payload, exp: Math.floor(Date.now() / 1000) + 2592000 }, config.jwtSecret)
+  return signJwt({ ...payload, exp: Math.floor(Date.now() / 1000) + 2592000 }, getJwtSecret(event))
 }
 
 export const verifyToken = async (event: H3Event, token: string): Promise<JwtPayload | null> => {
-  const config = useRuntimeConfig(event)
-  return verifyJwt(token, config.jwtSecret)
+  return verifyJwt(token, getJwtSecret(event))
 }
 
 async function signJwt(payload: JwtPayload, secret: string): Promise<string> {
+  // 密钥缺失保护：防止使用空/弱密钥签发可伪造的 token
+  if (!secret || secret.length < 16) {
+    throw createError({
+      statusCode: 500,
+      message: 'JWT 密钥未配置或长度不足，请设置环境变量 JWT_SECRET'
+    })
+  }
   const encoder = new TextEncoder()
   
   const header = encoder.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
@@ -48,31 +60,36 @@ async function verifyJwt(token: string, secret: string): Promise<JwtPayload | nu
   try {
     const parts = token.split('.')
     if (parts.length !== 3) return null
-    
+
     const [headerBase64, payloadBase64, signatureBase64] = parts
-    
+
+    // 显式校验 header 的 alg/typ，防御 alg confusion 等攻击
+    const headerJson = JSON.parse(new TextDecoder().decode(decodeBase64Url(headerBase64)))
+    if (headerJson?.alg !== 'HS256' || headerJson?.typ !== 'JWT') return null
+
     const encoder = new TextEncoder()
     const signingInput = encoder.encode(`${headerBase64}.${payloadBase64}`)
     const keyBytes = encoder.encode(secret)
-    
+
     const cryptoKey = await crypto.subtle.importKey(
       'raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']
     )
-    
+
     const signature = decodeBase64Url(signatureBase64)
-    
+
     const isValid = await crypto.subtle.verify(
       'HMAC', cryptoKey, signature, signingInput
     )
-    
+
     if (!isValid) return null
-    
-    const payload = JSON.parse(decodeURIComponent(escape(atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/')))))
-    
+
+    // 统一用 TextDecoder 解码 UTF-8，替代已废弃的 escape()
+    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(payloadBase64)))
+
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
       return null
     }
-    
+
     return payload as JwtPayload
   } catch {
     return null

@@ -1,129 +1,374 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,18..72,300;0,18..72,400;0,18..72,500;1,18..72,400&family=Geist+Mono:wght@400;500&display=swap');
 
-@layer base {
-  :root {
-    --color-primary: #6366f1;
-    --color-primary-hover: #4f46e5;
-    --color-primary-light: #eef2ff;
-    --color-bg: #f8fafc;
-    --color-surface: #ffffff;
-    --color-text: #1e293b;
-    --color-text-secondary: #64748b;
-    --color-border: #e2e8f0;
-    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
-    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
-    --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
-    --radius: 12px;
-    --radius-sm: 8px;
-    --radius-lg: 16px;
-  }
+@theme {
+  /* Claude Brand Colors */
+  --color-brand-50: #fbf2ed;
+  --color-brand-100: #f4e0d5;
+  --color-brand-200: #ebc6b6;
+  --color-brand-300: #e0a892;
+  --color-brand-400: #d6866a;
+  --color-brand-500: #c96442;
+  --color-brand-600: #b0562f;
+  --color-brand-700: #934828;
+  --color-brand-800: #753a22;
+  --color-brand-900: #582e1d;
 
-  body {
-    background-color: var(--color-bg);
-    color: var(--color-text);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
+  /* Background */
+  --color-bg-50: #ffffff;
+  --color-bg-100: #faf9f5;
+  --color-bg-200: #f5f4ef;
+  --color-bg-300: #ede9de;
+  --color-bg-400: #e3e0d4;
+
+  /* Text */
+  --color-text-50: #f6f5f0;
+  --color-text-100: #ece9de;
+  --color-text-200: #dad9d4;
+  --color-text-300: #c2c0b6;
+  --color-text-400: #9b988c;
+  --color-text-500: #6e6d68;
+  --color-text-600: #535146;
+  --color-text-700: #46443b;
+  --color-text-800: #3d3929;
+  --color-text-900: #28261b;
+
+  /* Success */
+  --color-success-50: #f0f3ea;
+  --color-success-100: #e7ecdd;
+  --color-success-200: #d3dcc1;
+  --color-success-300: #b8c69e;
+  --color-success-400: #9aac79;
+  --color-success-500: #788c5d;
+  --color-success-600: #647649;
+  --color-success-700: #4f5d3a;
+
+  /* Error */
+  --color-error-50: #fcecea;
+  --color-error-100: #f7dedb;
+  --color-error-200: #f3c4bf;
+  --color-error-300: #eb9d96;
+  --color-error-400: #e0716a;
+  --color-error-500: #d64545;
+  --color-error-600: #b83636;
+  --color-error-700: #962c2c;
+
+  /* Border */
+  --color-border-light: #ebebeb;
+  --color-border: #dad9d4;
+  --color-border-medium: #c2c0b6;
+
+  /* Font */
+  --font-display: Newsreader, Georgia, ui-serif, serif;
+  --font-sans: Poppins, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Lora, Georgia, ui-serif, serif;
+  --font-mono: Geist Mono, ui-monospace, monospace;
 }
 
-@layer components {
-  .btn-primary {
-    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-medium text-white transition-all duration-200;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
-  }
-  .btn-primary:hover {
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
-    transform: translateY(-1px);
-  }
-  .btn-primary:active {
-    transform: translateY(0);
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-medium transition-all duration-200;
-    background: #fff;
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
-  }
-  .btn-secondary:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1;
-  }
-
-  .btn-danger {
-    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium text-white transition-all duration-200;
-    background: linear-gradient(135deg, #ef4444, #dc2626);
-  }
-  .btn-danger:hover {
-    background: linear-gradient(135deg, #dc2626, #b91c1c);
-  }
-
-  .card {
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    border: 1px solid var(--color-border);
-  }
-
-  .card-hover {
-    @apply transition-all duration-200;
-  }
-  .card-hover:hover {
-    box-shadow: var(--shadow-xl);
-    transform: translateY(-2px);
-  }
-
-  .input-field {
-    @apply w-full px-4 py-3 rounded-lg border transition-all duration-200;
-    border-color: var(--color-border);
-    background: #f8fafc;
-    font-size: 0.95rem;
-  }
-  .input-field:focus {
-    @apply outline-none;
-    border-color: var(--color-primary);
-    background: #fff;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-  }
-
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
-  }
-  .badge-success {
-    background: #dcfce7;
-    color: #166534;
-  }
-  .badge-danger {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-  .badge-info {
-    background: #e0e7ff;
-    color: #3730a3;
-  }
-
-  .table-header {
-    @apply px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider;
-    color: var(--color-text-secondary);
-    background: #f8fafc;
-  }
-  .table-cell {
-    @apply px-6 py-4 text-sm;
-    color: var(--color-text);
-  }
-  .table-row {
-    @apply transition-colors duration-150;
-  }
-  .table-row:hover {
-    background: #f8fafc;
-  }
+:root {
+  /* Claude Design System CSS Variables */
+  --claude-background: var(--color-bg-100);
+  --claude-foreground: var(--color-text-800);
+  --claude-card: var(--color-bg-50);
+  --claude-card-foreground: var(--color-text-900);
+  --claude-muted: var(--color-bg-200);
+  --claude-muted-foreground: var(--color-text-400);
+  --claude-primary: var(--color-brand-500);
+  --claude-primary-foreground: #ffffff;
+  --claude-secondary: #e9e6dc;
+  --claude-secondary-foreground: var(--color-text-600);
+  --claude-accent: var(--color-brand-100);
+  --claude-accent-foreground: var(--color-brand-700);
+  --claude-border: var(--color-border);
+  --claude-input: var(--color-border-medium);
+  --claude-ring: var(--color-brand-500);
+  --claude-destructive: var(--color-error-500);
+  --claude-success: var(--color-success-500);
+  --claude-sidebar: #f5f4ee;
+  --claude-sidebar-foreground: #3d3d3a;
+  --claude-sidebar-accent: #e9e6dc;
+  --claude-sidebar-border: #ebebeb;
 }
 
-/* 页面过渡动画 */
+body {
+  background: var(--claude-background);
+  color: var(--claude-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Buttons ─────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius, 12px);
+  background: var(--claude-primary);
+  color: var(--claude-primary-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px 0px rgba(0,0,0,0.1), 0 1px 2px -1px rgba(0,0,0,0.1);
+  transition: background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+  cursor: pointer;
+  gap: 8px;
+}
+.btn-primary:hover {
+  background: var(--color-brand-600);
+  box-shadow: 0 1px 3px 0px rgba(0,0,0,0.1), 0 4px 6px -1px rgba(0,0,0,0.1);
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+.btn-primary:disabled {
+  background: var(--claude-secondary);
+  color: var(--claude-muted-foreground);
+  border-color: var(--claude-border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--claude-border);
+  border-radius: var(--radius, 12px);
+  background: var(--claude-muted);
+  color: var(--claude-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px 0px rgba(0,0,0,0.05);
+  transition: background-color .16s ease, box-shadow .16s ease;
+  cursor: pointer;
+  gap: 8px;
+}
+.btn-secondary:hover {
+  background: var(--color-bg-300);
+  box-shadow: 0 1px 3px 0px rgba(0,0,0,0.1);
+}
+.btn-secondary:disabled {
+  background: var(--claude-background);
+  color: var(--claude-muted-foreground);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius, 12px);
+  background: transparent;
+  color: var(--claude-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  transition: background-color .16s ease;
+  cursor: pointer;
+  gap: 8px;
+}
+.btn-ghost:hover {
+  background: var(--claude-muted);
+}
+.btn-ghost:disabled {
+  color: var(--claude-muted-foreground);
+  cursor: not-allowed;
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius, 12px);
+  background: var(--claude-destructive);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  box-shadow: 0 1px 3px 0px rgba(214,69,69,0.2);
+  transition: background-color .16s ease, box-shadow .16s ease;
+  cursor: pointer;
+  gap: 8px;
+}
+.btn-danger:hover {
+  background: var(--color-error-600);
+  box-shadow: 0 1px 3px 0px rgba(214,69,69,0.3);
+}
+.btn-danger:disabled {
+  background: var(--claude-secondary);
+  color: var(--claude-muted-foreground);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── Card ────────────────────────────────────────────── */
+.card {
+  background: var(--claude-card);
+  border: 1px solid var(--claude-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px 0px rgba(0,0,0,0.05);
+}
+
+.card-hover {
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.card-hover:hover {
+  box-shadow: 0 1px 3px 0px rgba(0,0,0,0.1), 0 8px 10px -1px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+}
+
+/* ── Input ───────────────────────────────────────────── */
+.input-field {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--claude-input);
+  border-radius: 12px;
+  background: var(--claude-background);
+  color: var(--claude-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  outline: none;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.input-field::placeholder {
+  color: var(--claude-muted-foreground);
+}
+.input-field:focus {
+  border-color: var(--claude-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--claude-ring) 16%, transparent);
+}
+
+textarea.input-field {
+  height: auto;
+  padding: 12px 14px;
+}
+
+select.input-field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6d68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+/* ── Badge ───────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.badge-default {
+  background: var(--claude-muted);
+  color: var(--claude-foreground);
+  border: 1px solid transparent;
+}
+.badge-success {
+  background: var(--color-success-100);
+  color: var(--color-success-700);
+}
+.badge-danger {
+  background: var(--color-error-100);
+  color: var(--color-error-700);
+}
+.badge-brand {
+  background: var(--claude-accent);
+  color: var(--claude-accent-foreground);
+}
+.badge-info {
+  background: #e8e4f8;
+  color: #5b43ae;
+}
+.badge-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* ── Table ───────────────────────────────────────────── */
+.table-header {
+  padding: 12px 16px;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--claude-muted-foreground);
+  border-bottom: 1px solid var(--claude-border);
+  background: var(--claude-muted);
+}
+.table-cell {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: var(--claude-foreground);
+  border-bottom: 1px solid var(--claude-border);
+}
+.table-row {
+  transition: background-color .12s ease;
+}
+.table-row:hover {
+  background: var(--color-bg-200);
+}
+
+/* ── Toggle ──────────────────────────────────────────── */
+.toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--color-border);
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+  border: none;
+  cursor: pointer;
+}
+.toggle-on {
+  background: var(--claude-primary);
+}
+.toggle-dot {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease;
+}
+.toggle-on .toggle-dot {
+  transform: translateX(20px);
+}
+
+/* ── Animations ──────────────────────────────────────── */
 .page-enter-active,
 .page-leave-active {
   transition: opacity 0.2s ease;
@@ -133,7 +378,6 @@
   opacity: 0;
 }
 
-/* 淡入动画 */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -146,4 +390,20 @@
 }
 .animate-fade-in-up {
   animation: fadeInUp 0.5s ease forwards;
+}
+
+/* ── Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border-medium);
 }

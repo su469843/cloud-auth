@@ -1,7 +1,15 @@
 import { users } from '../../../drizzle/schema'
 import { useDB } from '../../utils/db'
-import { hashPassword } from '../../utils/crypto'
+import { hashPassword, isPasswordTooLong } from '../../utils/crypto'
 import { eq } from 'drizzle-orm'
+
+// role 白名单：与 users.post.ts 保持一致
+const VALID_ROLES = new Set(['admin', 'user'])
+
+// 邮箱格式校验（与 users.post.ts 保持一致）
+const isValidEmail = (email: string): boolean => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -44,10 +52,24 @@ export default defineEventHandler(async (event) => {
   }
 
   if (password) {
+    // 密码长度上限校验：防止超长密码导致 PBKDF2 CPU 耗尽（DoS）
+    if (isPasswordTooLong(password)) {
+      throw createError({
+        statusCode: 400,
+        message: '请求参数无效'
+      })
+    }
     updateData.passwordHash = await hashPassword(password)
   }
 
   if (email) {
+    // 邮箱格式校验
+    if (!isValidEmail(email)) {
+      throw createError({
+        statusCode: 400,
+        message: '邮箱格式不正确'
+      })
+    }
     updateData.email = email
   }
 
@@ -56,6 +78,13 @@ export default defineEventHandler(async (event) => {
   }
 
   if (role) {
+    // role 白名单校验：仅允许 admin / user
+    if (!VALID_ROLES.has(role)) {
+      throw createError({
+        statusCode: 400,
+        message: '角色值无效'
+      })
+    }
     updateData.role = role
   }
 

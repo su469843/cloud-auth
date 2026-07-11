@@ -13,4 +13,9 @@ binding = "sso_kv"
 id = "2efc00dee8e5494680169230191e4a87"
 
 [vars]
-JWT_SECRET = "your-jwt-secret-change-in-production"
+NUXT_PUBLIC_BASE_URL = "https://cloud-auth-9hi.pages.dev"
+ALLOWED_ORIGINS = "https://auth.519965.xyz,https://cloud-auth-9hi.pages.dev"
+
+# 注意：JWT_SECRET 已从明文 [vars] 中移除，改用 Cloudflare secret 注入：
+#   wrangler pages secret put JWT_SECRET
+# 切勿将密钥以明文形式写入本文件或提交到 git。

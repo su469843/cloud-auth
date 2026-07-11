@@ -1,18 +1,22 @@
 import { users } from '../../../drizzle/schema'
 import { useDB } from '../../utils/db'
+import { clampLimit, clampPage, escapeLike, countSql } from '../../utils/query'
 import { eq, desc, like, and } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const { page = 1, limit = 20, search, status, role } = query
+  const { search, status, role } = query
 
   const db = useDB(event)
+
+  const limit = clampLimit(query.limit)
+  const page = clampPage(query.page)
 
   // 构建查询条件
   const conditions = []
 
   if (search) {
-    conditions.push(like(users.username, `%${search}%`))
+    conditions.push(like(users.username, `%${escapeLike(String(search))}%`))
   }
 
   if (status !== undefined && status !== '') {
@@ -23,26 +27,27 @@ export default defineEventHandler(async (event) => {
     conditions.push(eq(users.role, role as string))
   }
 
-  // 查询用户列表
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined
 
-  const userList = await db.select({
-    id: users.id,
-    username: users.username,
-    email: users.email,
-    nickname: users.nickname,
-    status: users.status,
-    role: users.role,
-    createdAt: users.createdAt,
-    updatedAt: users.updatedAt
-  }).from(users).where(whereClause)
-    .orderBy(desc(users.createdAt))
-    .limit(Number(limit))
-    .offset((Number(page) - 1) * Number(limit))
+  // 并行查询列表与总数，COUNT(*) 聚合避免全表加载
+  const [userList, totalResult] = await Promise.all([
+    db.select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      nickname: users.nickname,
+      status: users.status,
+      role: users.role,
+      createdAt: users.createdAt,
+      updatedAt: users.updatedAt
+    }).from(users).where(whereClause)
+      .orderBy(desc(users.createdAt))
+      .limit(limit)
+      .offset((page - 1) * limit),
+    db.select({ count: countSql() }).from(users).where(whereClause)
+  ])
 
-  // 查询总数
-  const totalResult = await db.select({ count: users.id }).from(users).where(whereClause)
-  const total = totalResult.length
+  const total = totalResult[0]?.count ?? 0
 
   return {
     users: userList.map(u => ({
@@ -52,8 +57,8 @@ export default defineEventHandler(async (event) => {
       updatedAt: new Date(u.updatedAt!).toISOString()
     })),
     pagination: {
-      page: Number(page),
-      limit: Number(limit),
+      page,
+      limit,
       total
     }
   }

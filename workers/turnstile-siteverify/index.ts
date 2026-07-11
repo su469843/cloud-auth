@@ -23,7 +23,7 @@ export default {
       })
     }
 
-    let body: { token?: string }
+    let body: { token?: string; remoteip?: string }
     try {
       body = await request.json()
     } catch {
@@ -33,7 +33,7 @@ export default {
       })
     }
 
-    const { token } = body
+    const { token, remoteip } = body
 
     if (!token) {
       return new Response(JSON.stringify({ success: false, error: 'Missing token' }), {
@@ -45,16 +45,40 @@ export default {
     const formData = new FormData()
     formData.append('secret', env.TURNSTILE_SECRET_KEY)
     formData.append('response', token)
+    // 转发客户端 IP，供 Cloudflare siteverify 做地域/频率校验
+    // 验证 IP 格式（IPv4 或 IPv6），防止恶意输入
+    if (remoteip && typeof remoteip === 'string') {
+      const ipv4 = /^(\d{1,3}\.){3}\d{1,3}$/
+      const ipv6 = /^[0-9a-fA-F:]+$/
+      // 限制长度防止滥用；去除空格
+      const ip = remoteip.trim()
+      if (ip.length > 0 && ip.length <= 45 && (ipv4.test(ip) || ipv6.test(ip))) {
+        formData.append('remoteip', ip)
+      }
+    }
 
-    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      body: formData
-    })
+    // 超时保护：5 秒内未响应则中止，避免 Worker 长时间挂起拖慢请求
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 5000)
 
-    const data = await response.json()
+    try {
+      const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        body: formData,
+        signal: controller.signal
+      })
 
-    return new Response(JSON.stringify(data), {
-      headers: { 'Content-Type': 'application/json', ...corsHeaders }
-    })
+      const data = await response.json()
+      return new Response(JSON.stringify(data), {
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      })
+    } catch {
+      return new Response(JSON.stringify({ success: false, error: 'Verification timed out or failed' }), {
+        status: 504,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      })
+    } finally {
+      clearTimeout(timeoutId)
+    }
   }
 }

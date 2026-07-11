@@ -1,8 +1,5 @@
 {
   "name": "auth-test",
   "version": "1.0.0",
-  "type": "module",
-  "dependencies": {
-    "bcryptjs": "^2.4.3"
-  }
+  "type": "module"
 }

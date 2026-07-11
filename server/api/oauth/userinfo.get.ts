@@ -1,5 +1,6 @@
 import { oauthTokens, users } from '../../../drizzle/schema'
 import { useDB } from '../../utils/db'
+import { scopeIncludes } from '../../utils/oauth-helpers'
 import { eq, and } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
@@ -58,7 +59,7 @@ export default defineEventHandler(async (event) => {
     id: foundUser.id,
     username: foundUser.username,
     nickname: foundUser.nickname || foundUser.username,
-    email: scope.includes('email') ? foundUser.email : undefined,
+    email: scopeIncludes(scope, 'email') ? foundUser.email : undefined,
     avatar_url: foundUser.avatarUrl
   }
 })

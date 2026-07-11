@@ -1,12 +1,16 @@
 import { loginLogs } from '../../../drizzle/schema'
 import { useDB } from '../../utils/db'
-import { eq, desc, like, and, gte, lte } from 'drizzle-orm'
+import { clampLimit, clampPage, countSql } from '../../utils/query'
+import { eq, desc, and, gte, lte } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const { page = 1, limit = 20, userId, clientId, loginType, success, startDate, endDate } = query
+  const { userId, clientId, loginType, success, startDate, endDate } = query
 
   const db = useDB(event)
+
+  const limit = clampLimit(query.limit)
+  const page = clampPage(query.page)
 
   // 构建查询条件
   const conditions = []
@@ -27,25 +31,41 @@ export default defineEventHandler(async (event) => {
     conditions.push(eq(loginLogs.success, Number(success)))
   }
 
+  // 日期参数校验：无效日期忽略该条件，避免 NaN 导致查询异常
   if (startDate) {
-    conditions.push(gte(loginLogs.createdAt, new Date(startDate as string).getTime()))
+    const start = new Date(startDate as string).getTime()
+    if (Number.isFinite(start)) {
+      conditions.push(gte(loginLogs.createdAt, start))
+    }
   }
 
   if (endDate) {
-    conditions.push(lte(loginLogs.createdAt, new Date(endDate as string).getTime()))
+    const end = new Date(endDate as string).getTime()
+    if (Number.isFinite(end)) {
+      conditions.push(lte(loginLogs.createdAt, end))
+    }
   }
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined
 
-  // 查询日志列表
-  const logList = await db.select().from(loginLogs).where(whereClause)
-    .orderBy(desc(loginLogs.createdAt))
-    .limit(Number(limit))
-    .offset((Number(page) - 1) * Number(limit))
+  // 并行查询列表与总数；列表仅选取前端需要的列，避免返回过长的 userAgent
+  const [logList, totalResult] = await Promise.all([
+    db.select({
+      id: loginLogs.id,
+      userId: loginLogs.userId,
+      clientId: loginLogs.clientId,
+      ip: loginLogs.ip,
+      loginType: loginLogs.loginType,
+      success: loginLogs.success,
+      createdAt: loginLogs.createdAt
+    }).from(loginLogs).where(whereClause)
+      .orderBy(desc(loginLogs.createdAt))
+      .limit(limit)
+      .offset((page - 1) * limit),
+    db.select({ count: countSql() }).from(loginLogs).where(whereClause)
+  ])
 
-  // 查询总数
-  const totalResult = await db.select({ count: loginLogs.id }).from(loginLogs).where(whereClause)
-  const total = totalResult.length
+  const total = totalResult[0]?.count ?? 0
 
   return {
     logs: logList.map(l => ({
@@ -54,8 +74,8 @@ export default defineEventHandler(async (event) => {
       createdAt: new Date(l.createdAt!).toISOString()
     })),
     pagination: {
-      page: Number(page),
-      limit: Number(limit),
+      page,
+      limit,
       total
     }
   }
